@@ -78,6 +78,9 @@ static inline void arena_pinit(arena_t *const are, const size_t n) {
 static inline arena_t *arena_init(const size_t n) {
 	arena_t *arena = malloc(sizeof(arena_t));
 
+	if (arena == NULL) {
+		return NULL;
+	}
 	arena_pinit(arena, n);
 
 	if (arena->err == ARENA_ERR_ALLOC) {
@@ -109,14 +112,13 @@ static inline void arena_destroy(arena_t *const are, const bool free_self) {
 	if (are == NULL) {
 		return;
 	}
-	
+
 	free(are->tail);
 
 	if (free_self) {
 		free(are);
 	} else {
-		size_t n = are->n;
-		arena_pinit(are, n);
+		*are = (arena_t){0};
 	}
 
 }
